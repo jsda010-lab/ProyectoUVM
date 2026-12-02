@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VientoSur Oaxaca | Energía Eólica Asequible y Limpia</title>
+  
+  <!-- Tipografía Montserrat con fallback sans-serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            base: {
+              dark: '#0B1120',
+              card: '#111827',
+              border: '#1F2937',
+            },
+            wind: {
+              light: '#7DD3FC',
+              DEFAULT: '#38BDF8',
+              dark: '#0284C7',
+            },
+            oaxaca: {
+              light: '#6EE7B7',
+              DEFAULT: '#10B981',
+              dark: '#059669',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+      background-color: #0B1120;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Animación de rotación del aerogenerador */
+    @keyframes spinTurbine {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .turbine-blades {
+      transform-origin: 150px 115px;
+      animation: spinTurbine var(--spin-duration, 3.2s) linear infinite;
+    }
+
+    /* Elevación suave en tarjetas interactivas */
+    .interactive-card {
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.3s ease;
+    }
+    .interactive-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 35px -15px rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* Transición entre pestañas */
+    .page-view {
+      animation: fadeInTab 0.35s ease-out forwards;
+    }
+    @keyframes fadeInTab {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Estilo personalizado para sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1F2937;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #38BDF8;
+      margin-top: -6px;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-wind selection:text-base-dark min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       BARRA DE NAVEGACIÓN PRINCIPAL (6 PESTAÑAS)
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-base-dark/90 backdrop-blur-md border-b border-base-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Logo y Marca -->
+        <button type="button" onclick="navigateTo('inicio')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-wind/20 to-oaxaca/20 border border-wind/30 flex items-center justify-center group-hover:border-wind transition-colors">
+            <svg class="w-6 h-6 text-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 12v9" />
+              <path d="M9 21h6" />
+              <path d="M12 12 7.5 4.5" />
+              <path d="M12 12l8.5 1.5" />
+              <path d="M12 12 7.5 18" />
+              <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <span class="block font-bold text-lg tracking-tight text-slate-50 leading-none">Viento<span class="text-wind">Sur</span></span>
+            <span class="block text-[10px] font-semibold tracking-widest uppercase text-oaxaca mt-1">Oaxaca • Istmo</span>
+          </div>
+        </button>
+
+        <!-- Menú de Escritorio (6 Pestañas) -->
+        <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-1 bg-base-card/90 p-1.5 rounded-full border border-base-border">
+          <button type="button" onclick="navigateTo('inicio')" data-nav="inicio" class="nav-link px-3.5 py-2 rounded-full text-xs font-semibold transition-all bg-wind text-base-dark shadow-sm">
+            Inicio
+          </button>
+          <button type="button" onclick="navigateTo('impacto')" data-nav="impacto" class="nav-link px-3.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white transition-all">
+            Impacto en Oaxaca
+          </button>
+          <button type="button" onclick="navigateTo('calculadora')" data-nav="calculadora" class="nav-link px-3.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white transition-all">
+            Calculadora Asequible
+          </button>
+          <button type="button" onclick="navigateTo('participa')" data-nav="participa" class="nav-link px-3.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white transition-all">
+            Participa
+          </button>
+          <button type="button" onclick="navigateTo('equipo')" data-nav="equipo" class="nav-link px-3.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white transition-all">
+            Quiénes Somos
+          </button>
+          <button type="button" onclick="navigateTo('contacto')" data-nav="contacto" class="nav-link px-3.5 py-2 rounded-full text-xs font-medium text-slate-300 hover:text-white transition-all">
+            Contacto
+          </button>
+        </nav>
+
+        <!-- Botón Hamburguesa Móvil/Tablet -->
+        <div class="flex items-center gap-2 lg:hidden">
+          <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Abrir menú" class="p-2.5 rounded-xl bg-base-card border border-base-border text-slate-200 hover:text-wind focus:outline-none">
+            <svg id="icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Menú Desplegable Móvil (6 Pestañas) -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-base-card border-b border-base-border px-4 pt-2 pb-5 space-y-1.5">
+      <button type="button" onclick="navigateTo('inicio'); toggleMobileMenu()" data-nav-mobile="inicio" class="mobile-nav-link block w-full text-left px-4 py-3 rounded-xl text-sm font-semibold bg-wind/15 text-wind">
+        1. Inicio
+      </button>
+      <button type="button" onclick="navigateTo('impacto'); toggleMobileMenu()" data-nav-mobile="impacto" class="mobile-nav-link block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-base-dark">
+        2. Impacto en Oaxaca
+      </button>
+      <button type="button" onclick="navigateTo('calculadora'); toggleMobileMenu()" data-nav-mobile="calculadora" class="mobile-nav-link block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-base-dark">
+        3. Calculadora Asequible
+      </button>
+      <button type="button" onclick="navigateTo('participa'); toggleMobileMenu()" data-nav-mobile="participa" class="mobile-nav-link block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-base-dark">
+        4. Participa
+      </button>
+      <button type="button" onclick="navigateTo('equipo'); toggleMobileMenu()" data-nav-mobile="equipo" class="mobile-nav-link block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-base-dark">
+        5. Quiénes Somos
+      </button>
+      <button type="button" onclick="navigateTo('contacto'); toggleMobileMenu()" data-nav-mobile="contacto" class="mobile-nav-link block w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-base-dark">
+        6. Contacto
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       CONTENEDOR PRINCIPAL DE VISTAS
+       ===================================================================== -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+
+    <!-- ===================================================================
+         PESTAÑA 1: INICIO (Hero + Aerogenerador Interactivo en m/s)
+         =================================================================== -->
+    <section id="view-inicio" class="page-view space-y-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Texto Principal -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-base-card border border-wind/30 text-wind text-xs font-semibold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-oaxaca animate-pulse"></span>
+            ODS 7 • Energía Asequible y No Contaminante en México
+          </div>
+          
+          <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.15]">
+            La fuerza del viento de Oaxaca para una energía <span class="text-transparent bg-clip-text bg-gradient-to-r from-wind to-oaxaca">limpia y accesible</span>.
+          </h1>
+          
+          <p class="text-slate-300 text-base sm:text-lg font-light leading-relaxed max-w-2xl">
+            En el Istmo de Tehuantepec nacen los vientos más constantes de América Latina. Conectamos este potencial natural con comunidades y hogares oaxaqueños para reducir tarifas eléctricas sin contaminar el entorno.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button type="button" onclick="navigateTo('impacto')" class="px-6 py-3.5 rounded-xl bg-wind hover:bg-wind-light text-base-dark font-semibold text-sm transition-all shadow-lg shadow-wind/20 flex items-center gap-2">
+              <span>Explorar Parques Eólicos</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </button>
+            <button type="button" onclick="navigateTo('calculadora')" class="px-6 py-3.5 rounded-xl bg-base-card hover:bg-base-border text-slate-200 border border-base-border font-medium text-sm transition-all">
+              Calcular mi Ahorro
+            </button>
+          </div>
+
+          <!-- Estadísticas clave -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-base-border">
+            <div>
+              <p class="text-2xl sm:text-3xl font-bold text-white">62%</p>
+              <p class="text-xs text-slate-400 mt-1">Energía eólica de México generada en Oaxaca</p>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-bold text-oaxaca">-35%</p>
+              <p class="text-xs text-slate-400 mt-1">Ahorro potencial en recibo doméstico</p>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-bold text-wind">0%</p>
+              <p class="text-xs text-slate-400 mt-1">Emisiones contaminantes directas</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aerogenerador SVG Interactivo -->
+        <div class="lg:col-span-5">
+          <div class="interactive-card bg-base-card rounded-3xl p-6 sm:p-8 border border-base-border relative overflow-hidden">
+            <div class="absolute -top-20 -right-20 w-56 h-56 bg-wind/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-20 -left-20 w-56 h-56 bg-oaxaca/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Simulador • Istmo de Tehuantepec</span>
+              <span id="wind-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-oaxaca/20 text-oaxaca-light">Viento Óptimo</span>
+            </div>
+
+            <!-- Escena SVG -->
+            <div class="w-full flex justify-center my-2">
+              <svg id="turbine-svg" class="w-full max-w-[290px] h-auto" viewBox="0 0 300 260" fill="none" xmlns="http://www.w3.org/2000/svg" style="--spin-duration: 3.2s;">
+                <!-- Ráfagas de aire -->
+                <path d="M20 75 Q 75 65, 120 75" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="6 6" opacity="0.55"/>
+                <path d="M180 95 Q 230 85, 280 95" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="8 6" opacity="0.45"/>
+                <path d="M35 135 Q 85 128, 115 135" stroke="#10B981" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 6" opacity="0.45"/>
+
+                <!-- Relieve montañoso de Oaxaca -->
+                <path d="M10 225 L85 155 L155 215 L215 168 L290 225 Z" fill="#1E293B" opacity="0.75"/>
+                <path d="M0 235 Q 150 210, 300 235 L300 260 L0 260 Z" fill="#0B1120"/>
+                <path d="M25 232 Q 150 215, 275 232" stroke="#10B981" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+
+                <!-- Mástil -->
+                <path d="M146 226 L148.5 115 L151.5 115 L154 226 Z" fill="#CBD5E1"/>
+                <rect x="143" y="224" width="14" height="4" rx="2" fill="#38BDF8"/>
+
+                <!-- Rotor de 3 Aspas -->
+                <g class="turbine-blades">
+                  <path d="M150 115 C147 90, 148 55, 150 35 C152 55, 153 90, 150 115 Z" fill="#F8FAFC"/>
+                  <path d="M150 115 C173 125, 203 142, 219 155 C200 146, 170 130, 150 115 Z" fill="#E2E8F0"/>
+                  <path d="M150 115 C130 130, 100 146, 81 155 C97 142, 127 125, 150 115 Z" fill="#CBD5E1"/>
+                  <circle cx="150" cy="115" r="5.5" fill="#38BDF8" stroke="#0B1120" stroke-width="2"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Control Deslizante en m/s -->
+            <div class="bg-base-dark/90 rounded-2xl p-4 border border-base-border space-y-3">
+              <div class="flex justify-between items-center text-xs">
+                <label for="wind-slider" class="font-medium text-slate-300">Velocidad del viento:</label>
+                <span id="wind-speed-val" class="font-bold text-wind text-sm">12 m/s</span>
+              </div>
+              <input id="wind-slider" type="range" min="3" max="25" value="12" step="1" class="w-full" oninput="updateTurbineSpeed(this.value)">
+              <div class="grid grid-cols-2 gap-2 pt-2 border-t border-base-border text-xs">
+                <div>
+                  <span class="block text-slate-400 text-[11px]">Generación diaria</span>
+                  <span id="turbine-kwh" class="font-bold text-oaxaca-light text-sm">18,000 kWh</span>
+                </div>
+                <div class="text-right">
+                  <span class="block text-slate-400 text-[11px]">Hogares abastecidos</span>
+                  <span id="turbine-homes" class="font-bold text-white text-sm">2,250 hogares</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pilares de Sostenibilidad -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="interactive-card bg-base-card rounded-2xl p-6 border border-base-border space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-wind/15 text-wind flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3 class="text-lg font-semibold text-white">Economía Familiar</h3>
+          <p class="text-sm text-slate-300 font-light leading-relaxed">
+            La generación distribuida permite reducir costos de transmisión eléctrica, traduciéndose en recibos más bajos para familias oaxaqueñas.
+          </p>
+        </div>
+
+        <div class="interactive-card bg-base-card rounded-2xl p-6 border border-base-border space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-oaxaca/15 text-oaxaca flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3 class="text-lg font-semibold text-white">Aire y Tierra Limpios</h3>
+          <p class="text-sm text-slate-300 font-light leading-relaxed">
+            Sustituye termoeléctricas contaminantes sin consumir agua ni alterar los cultivos tradicionales y la ganadería del Istmo.
+          </p>
+        </div>
+
+        <div class="interactive-card bg-base-card rounded-2xl p-6 border border-base-border space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-sky-400/15 text-sky-300 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <h3 class="text-lg font-semibold text-white">Desarrollo Comunitario</h3>
+          <p class="text-sm text-slate-300 font-light leading-relaxed">
+            Promueve proyectos donde ejidos y municipios participan en la planeación y reciben beneficios directos en infraestructura y alumbrado.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PESTAÑA 2: IMPACTO EN OAXACA (Tarjetas + Modal Técnico Detallado)
+         =================================================================== -->
+    <section id="view-impacto" class="page-view hidden space-y-10">
+      <div class="max-w-2xl space-y-3">
+        <span class="text-xs font-semibold uppercase tracking-widest text-oaxaca">Corredor del Istmo</span>
+        <h2 class="text-3xl font-bold text-white">Parques Eólicos en Oaxaca</h2>
+        <p class="text-slate-300 text-sm sm:text-base font-light">
+          Conoce los tres nodos estratégicos de generación limpia en el Istmo de Tehuantepec. Haz clic en cada tarjeta para consultar su ficha técnica y beneficios locales.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Tarjeta 1: La Ventosa -->
+        <article class="interactive-card bg-base-card rounded-3xl p-6 border border-base-border flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-wind/15 text-wind">Juchitán de Zaragoza</span>
+              <span class="text-xs font-bold text-slate-400">850 MW</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">La Ventosa</h3>
+            <p class="text-sm text-slate-300 font-light leading-relaxed">
+              Corredor eólico emblemático donde el efecto embudo entre montañas genera vientos constantes superiores a 10 m/s durante todo el año.
+            </p>
+          </div>
+          <div class="space-y-4 pt-4 border-t border-base-border">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">CO₂ evitado/año:</span>
+              <span class="font-semibold text-oaxaca-light">1.4 Millones ton</span>
+            </div>
+            <button type="button" onclick="openParkModal('ventosa')" class="w-full py-3 rounded-xl bg-wind/15 hover:bg-wind text-wind hover:text-base-dark font-semibold text-xs transition-all">
+              Ver ficha técnica y beneficios →
+            </button>
+          </div>
+        </article>
+
+        <!-- Tarjeta 2: Santo Domingo Ingenio -->
+        <article class="interactive-card bg-base-card rounded-3xl p-6 border border-base-border flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-oaxaca/15 text-oaxaca-light">Zona Oriente</span>
+              <span class="text-xs font-bold text-slate-400">520 MW</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">Santo Domingo Ingenio</h3>
+            <p class="text-sm text-slate-300 font-light leading-relaxed">
+              Complejo de alta eficiencia con aerogeneradores de última generación que maximizan la producción energética respetando las parcelas agrícolas.
+            </p>
+          </div>
+          <div class="space-y-4 pt-4 border-t border-base-border">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">CO₂ evitado/año:</span>
+              <span class="font-semibold text-oaxaca-light">890,000 ton</span>
+            </div>
+            <button type="button" onclick="openParkModal('ingenio')" class="w-full py-3 rounded-xl bg-wind/15 hover:bg-wind text-wind hover:text-base-dark font-semibold text-xs transition-all">
+              Ver ficha técnica y beneficios →
+            </button>
+          </div>
+        </article>
+
+        <!-- Tarjeta 3: Ciudad Ixtepec -->
+        <article class="interactive-card bg-base-card rounded-3xl p-6 border border-base-border flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full text-[11px] font-semibold bg-sky-400/15 text-sky-300">Enfoque Comunitario</span>
+              <span class="text-xs font-bold text-slate-400">190 MW</span>
+            </div>
+            <h3 class="text-xl font-bold text-white">Ciudad Ixtepec</h3>
+            <p class="text-sm text-slate-300 font-light leading-relaxed">
+              Referente de transición justa orientado a democratizar el acceso eléctrico y fortalecer la infraestructura social en comunidades zapotecas.
+            </p>
+          </div>
+          <div class="space-y-4 pt-4 border-t border-base-border">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">CO₂ evitado/año:</span>
+              <span class="font-semibold text-oaxaca-light">320,000 ton</span>
+            </div>
+            <button type="button" onclick="openParkModal('ixtepec')" class="w-full py-3 rounded-xl bg-wind/15 hover:bg-wind text-wind hover:text-base-dark font-semibold text-xs transition-all">
+              Ver ficha técnica y beneficios →
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PESTAÑA 3: CALCULADORA ASEQUIBLE (Simulador en MXN y CO2)
+         =================================================================== -->
+    <section id="view-calculadora" class="page-view hidden space-y-10">
+      <div class="max-w-2xl space-y-3">
+        <span class="text-xs font-semibold uppercase tracking-widest text-wind">Simulador Económico y Ambiental</span>
+        <h2 class="text-3xl font-bold text-white">Calculadora de Energía Asequible</h2>
+        <p class="text-slate-300 text-sm sm:text-base font-light">
+          Ingresa o desliza el monto de tu recibo bimestral actual (en pesos mexicanos) para calcular tu ahorro anual y reducción de huella de carbono con suministro eólico comunitario.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Panel de Entrada -->
+        <div class="lg:col-span-6 bg-base-card rounded-3xl p-6 sm:p-8 border border-base-border space-y-6">
+          <div class="space-y-3">
+            <label for="bill-input" class="block text-sm font-medium text-slate-200">
+              Monto de tu recibo bimestral (MXN):
+            </label>
+            <div class="flex items-center gap-3">
+              <span class="text-xl font-bold text-wind">$</span>
+              <input id="bill-input" type="number" min="200" max="20000" step="50" value="1400" oninput="syncBillFromInput(this.value)" class="w-full px-4 py-3 rounded-xl bg-base-dark border border-base-border text-white font-bold text-lg focus:outline-none focus:border-wind">
+              <span class="text-xs font-semibold text-slate-400">MXN</span>
+            </div>
+            <input id="bill-slider" type="range" min="200" max="8000" step="50" value="1400" class="w-full pt-2" oninput="syncBillFromSlider(this.value)">
+          </div>
+
+          <div class="space-y-2">
+            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Modalidad de suministro local:</span>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="mode-hogar" onclick="setCalcMode('hogar')" class="py-3 px-4 rounded-xl text-xs font-semibold bg-wind text-base-dark transition-all">
+                Tarifa Hogar (-32%)
+              </button>
+              <button type="button" id="mode-comercio" onclick="setCalcMode('comercio')" class="py-3 px-4 rounded-xl text-xs font-medium bg-base-dark text-slate-300 border border-base-border transition-all">
+                Pequeño Negocio (-38%)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel de Resultados -->
+        <div class="lg:col-span-6 bg-gradient-to-br from-base-card to-base-dark rounded-3xl p-6 sm:p-8 border border-oaxaca/35 space-y-6">
+          <h3 class="text-lg font-bold text-white">Proyección Anual Estimada</h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-base-dark/90 p-5 rounded-2xl border border-base-border">
+              <p class="text-xs text-slate-400">Ahorro económico al año</p>
+              <p id="calc-annual-savings" class="text-2xl sm:text-3xl font-bold text-oaxaca mt-1">$2,688 MXN</p>
+              <p id="calc-new-bill" class="text-xs text-slate-300 mt-2">Nuevo recibo: <strong class="text-white">$952 MXN</strong></p>
+            </div>
+
+            <div class="bg-base-dark/90 p-5 rounded-2xl border border-base-border">
+              <p class="text-xs text-slate-400">CO₂ evitado anualmente</p>
+              <p id="calc-co2" class="text-2xl sm:text-3xl font-bold text-wind mt-1">0.97 ton</p>
+              <p class="text-xs text-slate-300 mt-2">Equivale a <strong id="calc-trees" class="text-oaxaca-light">16 árboles</strong> adultos</p>
+            </div>
+          </div>
+
+          <button type="button" onclick="navigateTo('participa')" class="w-full py-3.5 rounded-xl bg-oaxaca hover:bg-oaxaca-light text-base-dark font-bold text-sm transition-all">
+            Registrar mi hogar o comunidad →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PESTAÑA 4: PARTICIPA (Formulario de Compromiso Ciudadano)
+         =================================================================== -->
+    <section id="view-participa" class="page-view hidden max-w-3xl mx-auto space-y-8">
+      <div class="text-center space-y-3">
+        <span class="text-xs font-semibold uppercase tracking-widest text-oaxaca">Acción Comunitaria</span>
+        <h2 class="text-3xl font-bold text-white">Súmate a la Transición Eólica</h2>
+        <p class="text-slate-300 text-sm sm:text-base font-light">
+          Registra tu compromiso ciudadano para recibir guías de ahorro energético, información sobre cooperativas solares-eólicas y talleres educativos.
+        </p>
+      </div>
+
+      <div class="bg-base-card rounded-3xl p-6 sm:p-10 border border-base-border">
+        <form id="participa-form" onsubmit="submitParticipaForm(event)" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="part-name" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Nombre completo *</label>
+              <input id="part-name" type="text" required placeholder="Ej. Mariana Cruz" class="w-full px-4 py-3 rounded-xl bg-base-dark border border-base-border text-white text-sm focus:outline-none focus:border-wind">
+            </div>
+            <div>
+              <label for="part-region" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Región / Estado *</label>
+              <select id="part-region" required class="w-full px-4 py-3 rounded-xl bg-base-dark border border-base-border text-white text-sm focus:outline-none focus:border-wind">
+                <option value="Istmo de Tehuantepec, Oaxaca">Istmo de Tehuantepec, Oaxaca</option>
+                <option value="Valles Centrales, Oaxaca">Valles Centrales, Oaxaca</option>
+                <option value="Costa / Mixteca, Oaxaca">Costa / Mixteca, Oaxaca</option>
+                <option value="Guadalajara, Jalisco">Guadalajara, Jalisco (Red Estudiantil)</option>
+                <option value="Otro estado de México">Otro estado de México</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="part-email" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Correo electrónico *</label>
+              <input id="part-email" type="email" required placeholder="nombre@correo.mx" class="w-full px-4 py-3 rounded-xl bg-base-dark border border-base-border text-white text-sm focus:outline-none focus:border-wind">
+            </div>
+            <div>
+              <label for="part-action" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Compromiso principal</label>
+              <select id="part-action" class="w-full px-4 py-3 rounded-xl bg-base-dark border border-base-border text-white text-sm focus:outline-none focus:border-wind">
+                <option value="Reducir mi consumo eléctrico en casa">Reducir mi consumo eléctrico en casa</option>
+                <option value="Difundir información sobre energía limpia">Difundir información sobre energía limpia</option>
+                <option value="Explorar energía comunitaria para mi negocio">Explorar energía comunitaria para mi negocio</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-wind hover:bg-wind-light text-base-dark font-bold text-sm transition-all shadow-lg shadow-wind/20">
+            Confirmar mi registro ciudadano
+          </button>
+        </form>
+
+        <!-- Confirmación Dinámica -->
+        <div id="participa-success" class="hidden text-center py-8 space-y-4">
+          <div class="w-16 h-16 rounded-full bg-oaxaca/20 text-oaxaca mx-auto flex items-center justify-center">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-white">¡Compromiso registrado con éxito!</h3>
+          <p id="participa-msg" class="text-sm text-slate-300 max-w-md mx-auto leading-relaxed"></p>
+          <button type="button" onclick="resetParticipaForm()" class="px-5 py-2.5 rounded-xl bg-base-dark border border-base-border text-xs font-semibold text-wind hover:border-wind transition-all">
+            Registrar otra persona
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PESTAÑA 5: QUIÉNES SOMOS (Misión UVM + 4 Integrantes con Avatares SVG)
+         =================================================================== -->
+    <section id="view-equipo" class="page-view hidden space-y-12">
+      <!-- Encabezado y Misión del Equipo -->
+      <div class="bg-base-card rounded-3xl p-6 sm:p-10 border border-base-border space-y-4 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-60 h-60 bg-wind/10 rounded-full blur-3xl pointer-events-none"></div>
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-oaxaca/15 text-oaxaca-light">
+          Preparatoria UVM • Campus Guadalajara Sur
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-white">Quiénes Somos</h2>
+        <p class="text-slate-300 text-sm sm:text-base font-light leading-relaxed max-w-4xl">
+          Somos un equipo colaborativo de estudiantes de <strong class="text-white font-semibold">Preparatoria UVM</strong> comprometidos con el diseño de experiencias digitales con impacto social. A través de <strong class="text-wind font-semibold">VientoSur Oaxaca</strong>, unimos los principios del diseño de interfaces centradas en el usuario con la difusión del Objetivo de Desarrollo Sostenible 7 (Energía Asequible y No Contaminante), demostrando cómo el potencial eólico de México puede impulsar comunidades más justas y sustentables.
+        </p>
+      </div>
+
+      <!-- Grid de 4 Integrantes con Avatares SVG Personalizados -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        
+        <!-- 1. SEBASTIAN DÍAZ: chico morenito, cara circular, pelo negro lacio, lentes -->
+        <article class="interactive-card bg-base-card rounded-3xl p-6 border border-base-border flex flex-col items-center text-center space-y-4">
+          <div class="w-28 h-28 rounded-full bg-gradient-to-b from-wind/20 to-base-dark border-2 border-wind/40 p-1 overflow-hidden shadow-lg">
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <!-- Fondo suave -->
+              <circle cx="60" cy="60" r="58" fill="#162033"/>
+              <!-- Cuello y playera -->
+              <rect x="48" y="84" width="24" height="20" rx="6" fill="#B57A52"/>
+              <path d="M24 118 C24 98, 96 98, 96 118 Z" fill="#0284C7"/>
+              <!-- Orejas -->
+              <circle cx="28" cy="62" r="7" fill="#B57A52"/>
+              <circle cx="92" cy="62" r="7" fill="#B57A52"/>
+              <!-- Cara circular morenita -->
+              <circle cx="60" cy="60" r="32" fill="#C6865A"/>
+              <!-- Cabello negro lacio -->
+              <path d="M27 56 C26 28, 94 28, 93 56 C89 42, 78 37, 60 39 C44 41, 33 44, 27 56 Z" fill="#111827"/>
+              <path d="M32 45 L46 50 L58 43 L72 49 L86 44 C82 31, 38 31, 32 45 Z" fill="#0F172A"/>
+              <!-- Cejas -->
+              <path d="M39 51 Q46 49 52 51" stroke="#111827" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <path d="M68 51 Q74 49 81 51" stroke="#111827" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <!-- Ojos -->
+              <circle cx="46" cy="59" r="3" fill="#1E293B"/>
+              <circle cx="74" cy="59" r="3" fill="#1E293B"/>
+              <!-- Lentes rectangulares modernos -->
+              <rect x="35" y="53" width="22" height="13" rx="3.5" fill="none" stroke="#38BDF8" stroke-width="2.2"/>
+              <rect x="63" y="53" width="22" height="13" rx="3.5" fill="none" stroke="#38BDF8" stroke-width="2.2"/>
+              <line x1="57" y1="59" x2="63" y2="59" stroke="#38BDF8" stroke-width="2.2"/>
+              <!-- Nariz y sonrisa -->
+              <path d="M60 61 L58 68 L62 68" stroke="#9C623E" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+              <path d="M51 75 Q60 81 69 75" stroke="#7C3F23" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-lg font-bold text-white">Sebastian Díaz</h3>
+            <p class="text-xs font-semibold text-wind">Estudiante de Preparatoria UVM</p>
+            <span class="inline-block text-[11px] text-oaxaca-light font-medium pt-1">Arquitectura UX y Prototipado</span>
+          </div>
+          <p class="text-xs text-slate-300 font-light leading-relaxed">
+            Especialista en estructurar el flujo de navegación, jerarquía visual y lógica interactiva para lograr una experiencia intuitiva y accesible.
+          </p>
+        </article>
+
+        <!-- 2. LUCAS NAVARRO: más moreno que Sebas, cara alargada, pelo negro lacio, marcas de acné -->
+        <article class="interactive-card bg-base-card rounded-3xl p-6 border border-base-border flex flex-col items-center text-center space-y-4">
+          <div class="w-28 h-28 rounded-full bg-gradient-to-b from-oaxaca/20 to-base-dark border-2 border-oaxaca/40 p-1 overflow-hidden shadow-lg">
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="58" fill="#162033"/>
+              <!-- Cuello y playera -->
+              <rect x="49" y="86" width="22" height="20" rx="5" fill="#8C5332"/>
+              <path d="M24 118 C24 98, 96 98, 96 118 Z" fill="#059669"/>
+              <!-- Orejas -->
+              <ellipse cx="32" cy="61" rx="5.5" ry="7.5" fill="#8C5332"/>
+              <ellipse cx="88" cy="61" rx="5.5" ry="7.5" fill="#8C5332"/>
+              <!-- Cara alargada más morena -->
+              <rect x="34" y="27" width="52" height="66" rx="25" fill="#9E603B"/>
+              <!-- Cabello negro lacio -->
+              <path d="M33 52 C32 23, 88 23, 87 52 C84 38, 73 35, 60 36 C47 37, 37 39, 33 52 Z" fill="#0F172A"/>
+              <path d="M37 40 L52 45 L66 39 L82 43 C77 27, 42 27, 37 40 Z" fill="#111827"/>
+              <!-- Cejas -->
+              <path d="M41 50 Q47 48 53 50" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+              <path d="M67 50 Q73 48 79 50" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+              <!-- Ojos -->
+              <circle cx="47" cy="57" r="2.9" fill="#0F172A"/>
+              <circle cx="73" cy="57" r="2.9" fill="#0F172A"/>
+              <!-- Sutiles marcas de acné en mejillas -->
+              <circle cx="41" cy="66" r="1.2" fill="#783D22" opacity="0.75"/>
+              <circle cx="44" cy="70" r="1" fill="#783D22" opacity="0.7"/>
+              <circle cx="39" cy="71" r="1.1" fill="#783D22" opacity="0.65"/>
+              <circle cx="79" cy="66" r="1.2" fill="#783D22" opacity="0.75"/>
+              <circle cx="76" cy="70" r="1" fill="#783D22" opacity="0.7"/>
+              <circle cx="81" cy="72" r="1.1" fill="#783D22" opacity="0.65"/>
+              <!-- Nariz y sonrisa -->
+              <path d="M60 58 L58 67 L62 67" stroke="#754124" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+              <path d="M51 76 Q60 82 69 76" stroke="#5C2E16" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-lg font-bold text-white">Lucas Navarro</h3>
+            <p class="text-xs font-semibold text-wind">Estudiante de Preparatoria UVM</p>
+            <span class="inline-block text-[11px] text-oaxaca-light font-medium pt-1">Investigación y Datos Energéticos</span>
+          </div>
+          <p class="text-xs text-slate-300 font-light leading-relaxed">
+            Encargado de recopilar métricas reales sobre el corredor eólico del Istmo, capacidad instalada y equivalencias de reducción de CO₂.
+          </p>
+        </article>
+
+        <!-- 3. VELIA CARRILES: chica morena, pelo ondulado y café, uniceja -->
+        <article class="interactive-card bg-base-card rounded-3xl p-6 border border-base-border flex flex-col items-center text-center space-y-4">
+          <div class="w-28 h-28 rounded-full bg-gradient-to-b from-wind/20 to-base-dark border-2 border-wind/40 p-1 overflow-hidden shadow-lg">
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="58" fill="#162033"/>
+              <!-- Cabello café ondulado trasero -->
+              <path d="M24 55 C18 72, 20 95, 28 110 L92 110 C100 95, 102 72, 96 55 C95 25, 25 25, 24 55 Z" fill="#4A2C18"/>
+              <circle cx="24" cy="74" r="9" fill="#4A2C18"/>
+              <circle cx="96" cy="74" r="9" fill="#4A2C18"/>
+              <circle cx="26" cy="90" r="10" fill="#3B2212"/>
+              <circle cx="94" cy="90" r="10" fill="#3B2212"/>
+              <!-- Cuello y blusa -->
+              <rect x="50" y="83" width="20" height="20" rx="5" fill="#A66843"/>
+              <path d="M26 118 C26 98, 94 98, 94 118 Z" fill="#38BDF8"/>
+              <!-- Rostro moreno -->
+              <ellipse cx="60" cy="61" rx="28" ry="31" fill="#B6764E"/>
+              <!-- Fleco ondulado café -->
+              <path d="M31 54 C31 28, 89 28, 89 54 C82 41, 70 38, 60 43 C49 38, 38 41, 31 54 Z" fill="#5C371E"/>
+              <!-- Uniceja expresiva y definida -->
+              <path d="M39 51 Q48 48 60 50.5 Q72 48 81 51" stroke="#2D1A0E" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+              <!-- Ojos -->
+              <circle cx="46" cy="59" r="3" fill="#1E1B18"/>
+              <circle cx="74" cy="59" r="3" fill="#1E1B18"/>
+              <!-- Nariz y sonrisa -->
+              <path d="M60 60 L58.5 67 L61.5 67" stroke="#8C5230" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+              <path d="M51 75 Q60 81 69 75" stroke="#7A3B24" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-lg font-bold text-white">Velia Carriles</h3>
+            <p class="text-xs font-semibold text-wind">Estudiante de Preparatoria UVM</p>
+            <span class="inline-block text-[11px] text-oaxaca-light font-medium pt-1">Identidad Visual y Diseño UI</span>
+          </div>
+          <p class="text-xs text-slate-300 font-light leading-relaxed">
+            Responsable de traducir el moodboard frío-natural, la tipografía Montserrat y la estética minimalista en cada tarjeta y componente visual.
+          </p>
+        </article>
+
+        <!-- 4. AZAEL HERRERA: chico moreno claro, pelo chino/ondulado café oscuro, lentes -->
+        <article class="interactive-card bg-base-card rounded-3xl p-6 border border-base-border flex flex-col items-center text-center space-y-4">
+          <div class="w-28 h-28 rounded-full bg-gradient-to-b from-oaxaca/20 to-base-dark border-2 border-oaxaca/40 p-1 overflow-hidden shadow-lg">
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="58" fill="#162033"/>
+              <!-- Cuello y sudadera -->
+              <rect x="49" y="84" width="22" height="20" rx="5" fill="#C48B66"/>
+              <path d="M24 118 C24 98, 96 98, 96 118 Z" fill="#10B981"/>
+              <!-- Orejas -->
+              <circle cx="30" cy="62" r="6.5" fill="#C48B66"/>
+              <circle cx="90" cy="62" r="6.5" fill="#C48B66"/>
+              <!-- Cara moreno claro -->
+              <ellipse cx="60" cy="61" rx="29" ry="31" fill="#D49B75"/>
+              <!-- Cabello chino / ondulado café oscuro -->
+              <g fill="#2B1B12">
+                <circle cx="36" cy="40" r="9"/>
+                <circle cx="47" cy="32" r="10"/>
+                <circle cx="60" cy="30" r="11"/>
+                <circle cx="73" cy="32" r="10"/>
+                <circle cx="84" cy="40" r="9"/>
+                <circle cx="32" cy="49" r="7"/>
+                <circle cx="88" cy="49" r="7"/>
+                <circle cx="53" cy="38" r="8"/>
+                <circle cx="68" cy="38" r="8"/>
+              </g>
+              <!-- Cejas -->
+              <path d="M40 51 Q46 49 52 51" stroke="#2B1B12" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+              <path d="M68 51 Q74 49 80 51" stroke="#2B1B12" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+              <!-- Ojos -->
+              <circle cx="46" cy="59" r="2.9" fill="#1E293B"/>
+              <circle cx="74" cy="59" r="2.9" fill="#1E293B"/>
+              <!-- Lentes redondeados -->
+              <circle cx="46" cy="59" r="10" fill="none" stroke="#6EE7B7" stroke-width="2.2"/>
+              <circle cx="74" cy="59" r="10" fill="none" stroke="#6EE7B7" stroke-width="2.2"/>
+              <line x1="56" y1="59" x2="64" y2="59" stroke="#6EE7B7" stroke-width="2.2"/>
+              <!-- Nariz y sonrisa -->
+              <path d="M60 61 L58.5 68 L61.5 68" stroke="#A36D49" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+              <path d="M51 75 Q60 81 69 75" stroke="#85482B" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-lg font-bold text-white">Azael Herrera</h3>
+            <p class="text-xs font-semibold text-wind">Estudiante de Preparatoria UVM</p>
+            <span class="inline-block text-[11px] text-oaxaca-light font-medium pt-1">Desarrollo Interactivo y QA</span>
+          </div>
+          <p class="text-xs text-slate-300 font-light leading-relaxed">
+            Líder de pruebas de usabilidad, simuladores en tiempo real y adaptación responsiva para garantizar un funcionamiento fluido en cualquier pantalla.
+          </p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PESTAÑA 6: CONTACTO (Ubicación UVM + Correos con Copiar + Feedback)
+         =================================================================== -->
+    <section id="view-contacto" class="page-view hidden space-y-10">
+      <div class="max-w-2xl space-y-3">
+        <span class="text-xs font-semibold uppercase tracking-widest text-wind">Canales Directos</span>
+        <h2 class="text-3xl font-bold text-white">Contacto del Equipo</h2>
+        <p class="text-slate-300 text-sm sm:text-base font-light">
+          Comunícate directamente con los integrantes del proyecto o envíanos tus comentarios de evaluación académica.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Columna Izquierda: Ubicación y Correos Institucionales -->
+        <div class="lg:col-span-6 space-y-6">
+          
+          <!-- Tarjeta de Ubicación -->
+          <div class="bg-base-card rounded-3xl p-6 border border-base-border space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-oaxaca/15 text-oaxaca flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <div>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-oaxaca-light">Sede Académica</span>
+                <h3 class="text-base font-bold text-white">UVM, Campus Guadalajara Sur</h3>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 font-light pl-13">
+              Guadalajara, Jalisco, México • Preparatoria UVM
+            </p>
+          </div>
+
+          <!-- Lista de Correos con Botón Copiar -->
+          <div class="bg-base-card rounded-3xl p-6 border border-base-border space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">Correos Institucionales</h3>
+              <span id="copy-toast" class="hidden text-[11px] font-semibold text-oaxaca-light bg-oaxaca/15 px-2.5 py-1 rounded-full">
+                ¡Correo copiado!
+              </span>
+            </div>
+
+            <div class="space-y-3">
+              <!-- Correo Sebas -->
+              <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-base-dark border border-base-border">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white">Sebastian Díaz (Sebas)</p>
+                  <p class="text-xs text-wind truncate">A850319625@my.uvm.edu.mx</p>
+                </div>
+                <button type="button" onclick="copyEmail('A850319625@my.uvm.edu.mx', this)" class="shrink-0 px-3 py-1.5 rounded-lg bg-base-card hover:bg-wind hover:text-base-dark border border-base-border text-xs font-semibold text-slate-200 transition-all">
+                  Copiar
+                </button>
+              </div>
+
+              <!-- Correo Azael -->
+              <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-base-dark border border-base-border">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white">Azael Herrera</p>
+                  <p class="text-xs text-wind truncate">A850312092@my.uvm.edu.mx</p>
+                </div>
+                <button type="button" onclick="copyEmail('A850312092@my.uvm.edu.mx', this)" class="shrink-0 px-3 py-1.5 rounded-lg bg-base-card hover:bg-wind hover:text-base-dark border border-base-border text-xs font-semibold text-slate-200 transition-all">
+                  Copiar
+                </button>
+              </div>
+
+              <!-- Correo Velia -->
+              <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-base-dark border border-base-border">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white">Velia Carriles</p>
+                  <p class="text-xs text-wind truncate">A850321107@my.uvm.edu.mx</p>
+                </div>
+                <button type="button" onclick="copyEmail('A850321107@my.uvm.edu.mx', this)" class="shrink-0 px-3 py-1.5 rounded-lg bg-base-card hover:bg-wind hover:text-base-dark border border-base-border text-xs font-semibold text-slate-200 transition-all">
+                  Copiar
+                </button>
+              </div>
+
+              <!-- Correo Lucas -->
+              <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-base-dark border border-base-border">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white">Lucas Navarro</p>
+                  <p class="text-xs text-wind truncate">A850311069@my.uvm.edu.mx</p>
+                </div>
+                <button type="button" onclick="copyEmail('A850311069@my.uvm.edu.mx', this)" class="shrink-0 px-3 py-1.5 rounded-lg bg-base-card hover:bg-wind hover:text-base-dark border border-base-border text-xs font-semibold text-slate-200 transition-all">
+                  Copiar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Formulario Rápido de Retroalimentación -->
+        <div class="lg:col-span-6 bg-base-card rounded-3xl p-6 sm:p-8 border border-base-border flex flex-col justify-between">
+          <form id="feedback-form" onsubmit="submitFeedbackForm(event)" class="space-y-4">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-oaxaca">Evaluación Etapa 2</span>
+              <h3 class="text-xl font-bold text-white mt-1">Buzón de Retroalimentación</h3>
+              <p class="text-xs text-slate-400 mt-1">Espacio para comentarios constructivos de docentes y compañeros de clase.</p>
+            </div>
+
+            <div>
+              <label for="fb-sender" class="block text-xs font-semibold text-slate-300 mb-1.5">Tu nombre o equipo *</label>
+              <input id="fb-sender" type="text" required placeholder="Ej. Prof. / Equipo 3" class="w-full px-4 py-2.5 rounded-xl bg-base-dark border border-base-border text-white text-sm focus:outline-none focus:border-wind">
+            </div>
+
+            <div>
+              <label for="fb-role" class="block text-xs font-semibold text-slate-300 mb-1.5">Rol</label>
+              <select id="fb-role" class="w-full px-4 py-2.5 rounded-xl bg-base-dark border border-base-border text-white text-sm focus:outline-none focus:border-wind">
+                <option value="Docente">Docente</option>
+                <option value="Compañero/a de clase">Compañero/a de clase</option>
+                <option value="Visitante">Visitante</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="fb-comment" class="block text-xs font-semibold text-slate-300 mb-1.5">Comentarios o sugerencias de mejora *</label>
+              <textarea id="fb-comment" rows="4" required placeholder="Escribe aquí tu retroalimentación sobre la navegación, paleta de colores o interacciones..." class="w-full px-4 py-2.5 rounded-xl bg-base-dark border border-base-border text-white text-sm focus:outline-none focus:border-wind"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-oaxaca hover:bg-oaxaca-light text-base-dark font-bold text-sm transition-all">
+              Enviar retroalimentación al equipo
+            </button>
+          </form>
+
+          <!-- Confirmación Feedback -->
+          <div id="feedback-success" class="hidden text-center py-10 space-y-4">
+            <div class="w-14 h-14 rounded-full bg-wind/20 text-wind mx-auto flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h4 class="text-lg font-bold text-white">¡Muchas gracias por tu evaluación!</h4>
+            <p id="feedback-msg" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+            <button type="button" onclick="resetFeedbackForm()" class="px-4 py-2 rounded-xl bg-base-dark border border-base-border text-xs font-semibold text-wind hover:border-wind">
+              Escribir otro comentario
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       FOOTER
+       ===================================================================== -->
+  <footer class="border-t border-base-border bg-base-dark py-7 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div>
+        <span class="font-bold text-slate-200">VientoSur Oaxaca</span> • Preparatoria UVM Campus Guadalajara Sur
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="button" onclick="navigateTo('inicio')" class="hover:text-wind transition-colors">Inicio</button>
+        <button type="button" onclick="navigateTo('impacto')" class="hover:text-wind transition-colors">Impacto</button>
+        <button type="button" onclick="navigateTo('calculadora')" class="hover:text-wind transition-colors">Calculadora</button>
+        <button type="button" onclick="navigateTo('equipo')" class="hover:text-wind transition-colors">Quiénes Somos</button>
+        <button type="button" onclick="navigateTo('contacto')" class="hover:text-wind transition-colors">Contacto</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       BOTÓN FLOTANTE DISCRETO: GUÍA ETAPA 2
+       ===================================================================== -->
+  <button type="button" onclick="openGuideModal()" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-base-card/95 backdrop-blur-md border border-wind/40 text-xs font-semibold text-white shadow-xl hover:border-wind transition-all">
+    <span class="w-2 h-2 rounded-full bg-oaxaca animate-pulse"></span>
+    <span>Guía Etapa 2</span>
+  </button>
+
+  <!-- =====================================================================
+       MODAL 1: FICHA TÉCNICA DE PARQUES EÓLICOS EN OAXACA
+       ===================================================================== -->
+  <div id="park-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-base-card border border-base-border rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 relative shadow-2xl">
+      <button type="button" onclick="closeParkModal()" aria-label="Cerrar ficha técnica" class="absolute top-5 right-5 text-slate-400 hover:text-white p-1">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <span id="modal-park-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-wind/15 text-wind">Ficha Técnica</span>
+      <h3 id="modal-park-title" class="text-2xl font-bold text-white">Parque Eólico</h3>
+      <p id="modal-park-desc" class="text-sm text-slate-300 font-light leading-relaxed"></p>
+      
+      <div class="grid grid-cols-2 gap-3 bg-base-dark p-4 rounded-2xl border border-base-border text-xs">
+        <div>
+          <span class="block text-slate-400">Capacidad instalada</span>
+          <span id="modal-park-mw" class="font-bold text-white text-sm mt-0.5 block"></span>
+        </div>
+        <div>
+          <span class="block text-slate-400">Viento promedio</span>
+          <span id="modal-park-wind" class="font-bold text-wind text-sm mt-0.5 block"></span>
+        </div>
+        <div class="col-span-2 pt-2 border-t border-base-border">
+          <span class="block text-slate-400">Beneficio comunitario directo</span>
+          <span id="modal-park-benefit" class="font-medium text-oaxaca-light mt-0.5 block"></span>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeParkModal()" class="w-full py-3 rounded-xl bg-wind text-base-dark font-bold text-sm">
+        Cerrar ficha
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: GUÍA ETAPA 2 (4 Interacciones + Guion de IA para Exposición)
+       ===================================================================== -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-base-card border border-wind/40 rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 space-y-6 relative shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-base-border pb-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-wind">Actividad A10.1 • Etapa 2</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">Guía de Interacciones y Guion de Exposición</h3>
+        </div>
+        <button type="button" onclick="closeGuideModal()" aria-label="Cerrar guía" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <div class="bg-base-dark p-4 rounded-2xl border border-base-border space-y-2">
+          <h4 class="font-bold text-white">1. Los 4 tipos de interacción implementados en este prototipo:</h4>
+          <ul class="list-disc pl-5 space-y-1 text-slate-300">
+            <li><strong class="text-wind">Enlaces/menús entre páginas:</strong> Barra superior responsiva y menú móvil con 6 pestañas funcionales (Inicio, Impacto, Calculadora, Participa, Quiénes Somos y Contacto).</li>
+            <li><strong class="text-wind">Botones con acciones:</strong> Apertura de fichas técnicas de parques oaxaqueños en ventana modal y botones para copiar correos institucionales al portapapeles.</li>
+            <li><strong class="text-wind">Formularios simples con validación:</strong> Registro ciudadano en "Participa" y buzón de retroalimentación en "Contacto" con mensajes de confirmación dinámicos.</li>
+            <li><strong class="text-wind">Efectos sobre elementos:</strong> Aerogenerador SVG cuya rotación y cálculo de kWh cambian al mover el control deslizante de viento, además de elevación en tarjetas al pasar el cursor.</li>
+          </ul>
+        </div>
+
+        <div class="bg-base-dark p-4 rounded-2xl border border-base-border space-y-2">
+          <h4 class="font-bold text-oaxaca-light">2. Guion sugerido para su presentación (mención explícita de IA):</h4>
+          <p class="italic text-slate-300">
+            "Somos Sebastian, Lucas, Velia y Azael, estudiantes de Preparatoria UVM Campus Guadalajara Sur. Diseñamos <strong>VientoSur Oaxaca</strong> bajo una estética minimalista con paleta fría sobre neutro oscuro y tipografía Montserrat para comunicar limpieza tecnológica y enfoque local. En nuestro proceso utilizamos Inteligencia Artificial como herramienta de apoyo para estructurar el código del prototipo interactivo, generar los avatares vectoriales de nuestro equipo y verificar la adaptabilidad en dispositivos móviles y de escritorio."
+          </p>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeGuideModal()" class="w-full py-3 rounded-xl bg-oaxaca text-base-dark font-bold text-sm">
+        Entendido, cerrar guía
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT LIMPIO Y AUTOCONTENIDO
+       ===================================================================== -->
+  <script>
+    // 1. NAVEGACIÓN ENTRE LAS 6 PESTAÑAS
+    function navigateTo(viewId) {
+      const views = document.querySelectorAll('.page-view');
+      views.forEach(function (el) {
+        el.classList.add('hidden');
+      });
+
+      const activeView = document.getElementById('view-' + viewId);
+      if (activeView) {
+        activeView.classList.remove('hidden');
+      }
+
+      // Actualizar botones escritorio
+      document.querySelectorAll('.nav-link').forEach(function (btn) {
+        if (btn.getAttribute('data-nav') === viewId) {
+          btn.classList.add('bg-wind', 'text-base-dark', 'font-semibold', 'shadow-sm');
+          btn.classList.remove('text-slate-300', 'font-medium');
+        } else {
+          btn.classList.remove('bg-wind', 'text-base-dark', 'font-semibold', 'shadow-sm');
+          btn.classList.add('text-slate-300', 'font-medium');
+        }
+      });
+
+      // Actualizar botones móvil
+      document.querySelectorAll('.mobile-nav-link').forEach(function (btn) {
+        if (btn.getAttribute('data-nav-mobile') === viewId) {
+          btn.classList.add('bg-wind/15', 'text-wind', 'font-semibold');
+          btn.classList.remove('text-slate-300', 'font-medium');
+        } else {
+          btn.classList.remove('bg-wind/15', 'text-wind', 'font-semibold');
+          btn.classList.add('text-slate-300', 'font-medium');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const iconOpen = document.getElementById('icon-open');
+      const iconClose = document.getElementById('icon-close');
+      menu.classList.toggle('hidden');
+      iconOpen.classList.toggle('hidden');
+      iconClose.classList.toggle('hidden');
+    }
+
+    // 2. AEROGENERADOR INTERACTIVO (m/s -> velocidad aspas, kWh y hogares)
+    function updateTurbineSpeed(msValue) {
+      const ms = parseInt(msValue, 10) || 12;
+      document.getElementById('wind-speed-val').textContent = ms + ' m/s';
+
+      // Duración de rotación (más rápido a mayor m/s)
+      const duration = Math.max(0.55, (28 - ms) / 6.5).toFixed(2);
+      document.getElementById('turbine-svg').style.setProperty('--spin-duration', duration + 's');
+
+      // Cálculo realista aproximado para un aerogenerador moderno de 3 MW
+      const kwhDay = Math.round(ms * 1500);
+      const homes = Math.round(kwhDay / 8);
+
+      document.getElementById('turbine-kwh').textContent = kwhDay.toLocaleString('es-MX') + ' kWh';
+      document.getElementById('turbine-homes').textContent = homes.toLocaleString('es-MX') + ' hogares';
+
+      const badge = document.getElementById('wind-status-badge');
+      if (ms <= 6) {
+        badge.textContent = 'Brisa Suave';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-700 text-slate-300';
+      } else if (ms <= 16) {
+        badge.textContent = 'Viento Óptimo';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-oaxaca/20 text-oaxaca-light';
+      } else {
+        badge.textContent = 'Racha Intensa Istmo';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-wind/20 text-wind';
+      }
+    }
+
+    // 3. MODAL FICHA TÉCNICA DE PARQUES EÓLICOS
+    const parksInfo = {
+      ventosa: {
+        badge: 'Juchitán de Zaragoza, Oaxaca',
+        title: 'Parque Eólico La Ventosa',
+        desc: 'Uno de los corredores con mayor factor de planta en el mundo. Aprovecha el gradiente de presión entre el Golfo de México y el Océano Pacífico para generar electricidad limpia continua.',
+        mw: '850 MW instalados',
+        wind: '10.4 m/s promedio anual',
+        benefit: 'Abastece energía limpia equivalente a más de 420,000 viviendas y mantiene compatibilidad con la actividad agrícola local.'
+      },
+      ingenio: {
+        badge: 'Santo Domingo Ingenio, Oaxaca',
+        title: 'Complejo Eólico Santo Domingo Ingenio',
+        desc: 'Integra turbinas de alta eficiencia aerodinámica que producen mayor energía por hectárea, reduciendo la dependencia de combustibles fósiles en el sureste mexicano.',
+        mw: '520 MW instalados',
+        wind: '9.8 m/s promedio anual',
+        benefit: 'Impulsa programas locales de alumbrado público sustentable y rehabilitación de espacios comunitarios.'
+      },
+      ixtepec: {
+        badge: 'Ciudad Ixtepec, Oaxaca',
+        title: 'Proyecto Eólico Ciudad Ixtepec',
+        desc: 'Iniciativa referente en energía social y transición justa, diseñada para fortalecer la participación de comunidades zapotecas en los beneficios económicos y ambientales.',
+        mw: '190 MW instalados',
+        wind: '9.4 m/s promedio anual',
+        benefit: 'Fomenta tarifas eléctricas asequibles para hogares, escuelas y pequeños talleres de la región.'
+      }
+    };
+
+    function openParkModal(parkKey) {
+      const info = parksInfo[parkKey];
+      if (!info) return;
+      document.getElementById('modal-park-badge').textContent = info.badge;
+      document.getElementById('modal-park-title').textContent = info.title;
+      document.getElementById('modal-park-desc').textContent = info.desc;
+      document.getElementById('modal-park-mw').textContent = info.mw;
+      document.getElementById('modal-park-wind').textContent = info.wind;
+      document.getElementById('modal-park-benefit').textContent = info.benefit;
+
+      const modal = document.getElementById('park-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeParkModal() {
+      const modal = document.getElementById('park-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 4. CALCULADORA ASEQUIBLE (MXN y CO2)
+    let calcDiscount = 0.32;
+
+    function setCalcMode(mode) {
+      const btnHogar = document.getElementById('mode-hogar');
+      const btnComercio = document.getElementById('mode-comercio');
+
+      if (mode === 'hogar') {
+        calcDiscount = 0.32;
+        btnHogar.className = 'py-3 px-4 rounded-xl text-xs font-semibold bg-wind text-base-dark transition-all';
+        btnComercio.className = 'py-3 px-4 rounded-xl text-xs font-medium bg-base-dark text-slate-300 border border-base-border transition-all';
+      } else {
+        calcDiscount = 0.38;
+        btnComercio.className = 'py-3 px-4 rounded-xl text-xs font-semibold bg-wind text-base-dark transition-all';
+        btnHogar.className = 'py-3 px-4 rounded-xl text-xs font-medium bg-base-dark text-slate-300 border border-base-border transition-all';
+      }
+      updateCalculator();
+    }
+
+    function syncBillFromInput(val) {
+      let num = parseInt(val, 10);
+      if (isNaN(num) || num < 0) num = 0;
+      const slider = document.getElementById('bill-slider');
+      slider.value = Math.min(8000, Math.max(200, num));
+      updateCalculator();
+    }
+
+    function syncBillFromSlider(val) {
+      document.getElementById('bill-input').value = val;
+      updateCalculator();
+    }
+
+    function updateCalculator() {
+      const bill = parseInt(document.getElementById('bill-input').value, 10) || 0;
+      const bimonthlySaving = Math.round(bill * calcDiscount);
+      const newBill = Math.max(0, bill - bimonthlySaving);
+      const annualSaving = bimonthlySaving * 6;
+      const co2Tons = ((annualSaving * 0.36) / 1000).toFixed(2);
+      const trees = Math.max(1, Math.round((annualSaving * 0.36) / 60));
+
+      document.getElementById('calc-annual-savings').textContent = '$' + annualSaving.toLocaleString('es-MX') + ' MXN';
+      document.getElementById('calc-new-bill').innerHTML = 'Nuevo recibo: <strong class="text-white">$' + newBill.toLocaleString('es-MX') + ' MXN</strong>';
+      document.getElementById('calc-co2').textContent = co2Tons + ' ton';
+      document.getElementById('calc-trees').textContent = trees + ' árboles';
+    }
+
+    // 5. FORMULARIO PARTICIPA
+    function submitParticipaForm(event) {
+      event.preventDefault();
+      const name = document.getElementById('part-name').value.trim();
+      const region = document.getElementById('part-region').value;
+      const action = document.getElementById('part-action').value;
+
+      document.getElementById('participa-form').classList.add('hidden');
+      document.getElementById('participa-success').classList.remove('hidden');
+      document.getElementById('participa-msg').innerHTML =
+        'Gracias, <strong class="text-white">' + name + '</strong>. Registramos tu participación desde <strong class="text-wind">' + region + '</strong> con el compromiso: <em>"' + action + '"</em>.';
+    }
+
+    function resetParticipaForm() {
+      document.getElementById('participa-form').reset();
+      document.getElementById('participa-success').classList.add('hidden');
+      document.getElementById('participa-form').classList.remove('hidden');
+    }
+
+    // 6. COPIAR CORREOS INSTITUCIONALES Y RETROALIMENTACIÓN
+    function copyEmail(emailText, buttonEl) {
+      const tempInput = document.createElement('input');
+      tempInput.value = emailText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        // Fallback silencioso
+      }
+      document.body.removeChild(tempInput);
+
+      const originalText = buttonEl.textContent;
+      buttonEl.textContent = '¡Copiado!';
+      buttonEl.classList.add('bg-oaxaca', 'text-base-dark', 'border-oaxaca');
+
+      const toast = document.getElementById('copy-toast');
+      if (toast) toast.classList.remove('hidden');
+
+      setTimeout(function () {
+        buttonEl.textContent = originalText;
+        buttonEl.classList.remove('bg-oaxaca', 'text-base-dark', 'border-oaxaca');
+        if (toast) toast.classList.add('hidden');
+      }, 2000);
+    }
+
+    function submitFeedbackForm(event) {
+      event.preventDefault();
+      const sender = document.getElementById('fb-sender').value.trim();
+      const role = document.getElementById('fb-role').value;
+
+      document.getElementById('feedback-form').classList.add('hidden');
+      document.getElementById('feedback-success').classList.remove('hidden');
+      document.getElementById('feedback-msg').innerHTML =
+        'Hemos recibido los comentarios de <strong class="text-white">' + sender + '</strong> (' + role + '). Sebastian, Lucas, Velia y Azael agradecen tu aportación para mejorar el prototipo.';
+    }
+
+    function resetFeedbackForm() {
+      document.getElementById('feedback-form').reset();
+      document.getElementById('feedback-success').classList.add('hidden');
+      document.getElementById('feedback-form').classList.remove('hidden');
+    }
+
+    // 7. MODAL GUÍA ETAPA 2
+    function openGuideModal() {
+      const modal = document.getElementById('guide-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGuideModal() {
+      const modal = document.getElementById('guide-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  </script>
+</body>
+</html>
